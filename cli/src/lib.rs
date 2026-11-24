@@ -2112,8 +2112,10 @@ fn new(
                 std::env::set_current_dir(parent)?;
 
                 let cluster = cfg.provider.cluster.clone();
+                // Key the Anchor.toml entry by the lib name, as `anchor init` does.
+                let key = name.to_snake_case();
                 let programs = cfg.programs.entry(cluster).or_default();
-                if programs.contains_key(&name) {
+                if programs.contains_key(&key) {
                     if !force {
                         return Err(anyhow!("Program already exists"));
                     }
@@ -2125,7 +2127,7 @@ fn new(
                 template::create_program(&name, template, None, anchor_version)?;
 
                 programs.insert(
-                    name.clone(),
+                    key,
                     ProgramDeployment {
                         address: template::get_or_create_program_id(&name, target_dir()?),
                         path: None,
